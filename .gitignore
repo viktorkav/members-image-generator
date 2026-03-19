@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+env/
+.env
+
+# MacOS
+.DS_Store
+
+# Design files and badges
+*.png
+*.jpg
+*.jpeg
+*.ttf
+
+# Private member data
+*.csv
