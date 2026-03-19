@@ -18,21 +18,23 @@ IMAGE_WIDTH = 3840
 IMAGE_HEIGHT = 2160
 JPEG_QUALITY = 95
 
-# --- Terminal Theme (from StreamElements CSS) ---
-CANVAS_BG = "#050507"
-TERM_BG = "#0A0A0C"
-TERM_FG = "#F0F0F0"
-TERM_DIM = "#606060"
-COLOR_CMD = "#39FF14"
-HEADER_BG = "#1A1A1A"
-HEADER_BORDER = "#333333"
-WINDOW_BORDER = "#606060"
+# --- Visual Style ---
+CANVAS_BG = "#EEF2F6"
+PANEL_BG = "#FFFFFF"
+PANEL_BORDER = "#D8DEE7"
+HEADER_BG = "#F7F9FB"
+HEADER_BORDER = "#E5EAF0"
+TITLE_COLOR = "#0F172A"
+SUBTITLE_COLOR = "#64748B"
+PRIMARY_TEXT = "#334155"
+EMPHASIS_TEXT = "#111827"
+SEPARATOR_COLOR = "#E6EBF2"
 
 # --- Layout ---
 WINDOW_MARGIN_X = 36
 WINDOW_MARGIN_Y = 28
 WINDOW_RADIUS = 22
-HEADER_HEIGHT = 72
+HEADER_HEIGHT = 120
 CONTENT_PAD_X = 40
 CONTENT_PAD_Y = 36
 COLUMN_GAP = 18
@@ -54,24 +56,35 @@ ADEPTO_FONT_REDUCTION = 4
 MECENATO_FONT_REDUCTION = 2
 
 # --- Font Candidates ---
-MONO_FONT_CANDIDATES = [
-    os.path.join(BASE_DIR, "JetBrainsMono-Bold.ttf"),
-    os.path.join(BASE_DIR, "JetBrainsMono-SemiBold.ttf"),
-    os.path.join(BASE_DIR, "JetBrainsMono-Regular.ttf"),
-    os.path.expanduser("~/Library/Fonts/JetBrainsMono[wght].ttf"),
-    os.path.expanduser("~/Library/Fonts/JetBrainsMono-Italic[wght].ttf"),
-    "/Library/Fonts/JetBrainsMono-Bold.ttf",
-    "/Library/Fonts/JetBrainsMono-Regular.ttf",
-    "/System/Library/Fonts/Menlo.ttc",
-    "/System/Library/Fonts/Supplemental/Courier New Bold.ttf",
+TITLE_FONT_CANDIDATES = [
+    "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
+    "/Library/Fonts/Arial Bold.ttf",
+    "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+    "/usr/share/fonts/truetype/liberation2/LiberationSans-Bold.ttf",
+    "/System/Library/Fonts/Supplemental/Arial.ttf",
+    "/Library/Fonts/Arial.ttf",
+    "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+    "/usr/share/fonts/truetype/liberation2/LiberationSans-Regular.ttf",
 ]
 NAME_FONT_CANDIDATES = [
-    os.path.join(BASE_DIR, "JetBrainsMono-Bold.ttf"),
-    os.path.expanduser("~/Library/Fonts/JetBrainsMono[wght].ttf"),
-    os.path.expanduser("~/Library/Fonts/JetBrainsMono-Italic[wght].ttf"),
-    "/Library/Fonts/JetBrainsMono-Bold.ttf",
-    "/Library/Fonts/JetBrainsMono-Regular.ttf",
-    "/System/Library/Fonts/Menlo.ttc",
+    "/System/Library/Fonts/Supplemental/Arial.ttf",
+    "/Library/Fonts/Arial.ttf",
+    "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+    "/usr/share/fonts/truetype/liberation2/LiberationSans-Regular.ttf",
+    "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
+    "/Library/Fonts/Arial Bold.ttf",
+    "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+    "/usr/share/fonts/truetype/liberation2/LiberationSans-Bold.ttf",
+]
+HIGHLIGHT_FONT_CANDIDATES = [
+    "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
+    "/Library/Fonts/Arial Bold.ttf",
+    "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+    "/usr/share/fonts/truetype/liberation2/LiberationSans-Bold.ttf",
+    "/System/Library/Fonts/Supplemental/Arial.ttf",
+    "/Library/Fonts/Arial.ttf",
+    "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+    "/usr/share/fonts/truetype/liberation2/LiberationSans-Regular.ttf",
 ]
 EMOJI_FONT_CANDIDATES = [
     "/System/Library/Fonts/Apple Color Emoji.ttc",
@@ -502,20 +515,20 @@ def load_badges(target_height):
     return badges
 
 
-def draw_terminal_frame(img, draw, window_rect):
+def draw_panel_frame(img, draw, window_rect):
     wx, wy, ww, wh = window_rect
 
     shadow = Image.new("RGBA", img.size, (0, 0, 0, 0))
     shadow_draw = ImageDraw.Draw(shadow)
     shadow_draw.rounded_rectangle(
-        [wx + 16, wy + 20, wx + ww + 16, wy + wh + 20],
+        [wx + 14, wy + 18, wx + ww + 14, wy + wh + 18],
         radius=WINDOW_RADIUS + 2,
-        fill=(0, 0, 0, 170),
+        fill=(15, 23, 42, 36),
     )
-    shadow = shadow.filter(ImageFilter.GaussianBlur(18))
+    shadow = shadow.filter(ImageFilter.GaussianBlur(20))
     img.alpha_composite(shadow)
 
-    draw.rounded_rectangle([wx, wy, wx + ww, wy + wh], radius=WINDOW_RADIUS, fill=TERM_BG, outline=WINDOW_BORDER, width=3)
+    draw.rounded_rectangle([wx, wy, wx + ww, wy + wh], radius=WINDOW_RADIUS, fill=PANEL_BG, outline=PANEL_BORDER, width=2)
     draw.rounded_rectangle(
         [wx + 2, wy + 2, wx + ww - 2, wy + HEADER_HEIGHT + WINDOW_RADIUS],
         radius=WINDOW_RADIUS - 2,
@@ -526,23 +539,6 @@ def draw_terminal_frame(img, draw, window_rect):
         fill=HEADER_BORDER,
         width=2,
     )
-
-    button_colors = ["#FF5F56", "#FFBD2E", "#27C93F"]
-    button_radius = 10
-    button_y = wy + HEADER_HEIGHT // 2
-    start_x = wx + 32
-    spacing = 31
-    for i, color in enumerate(button_colors):
-        button_x = start_x + (i * spacing)
-        draw.ellipse(
-            [
-                button_x - button_radius,
-                button_y - button_radius,
-                button_x + button_radius,
-                button_y + button_radius,
-            ],
-            fill=color,
-        )
 
 
 def draw_member_columns(
@@ -574,7 +570,7 @@ def draw_member_columns(
         separator_x = col_starts[separator_idx] - (COLUMN_GAP / 2)
         draw.line(
             [(separator_x, members_top - 16), (separator_x, members_bottom)],
-            fill="#2A2A2A",
+            fill=SEPARATOR_COLOR,
             width=2,
         )
 
@@ -608,7 +604,7 @@ def draw_member_columns(
 
                 current_font = font_l2 if (highlight or member["level"] >= 2) else font_l1
                 current_emoji_font = emoji_font_l2 if (highlight or member["level"] >= 2) else emoji_font_l1
-                text_color = COLOR_CMD if (highlight or member["level"] >= 2) else TERM_FG
+                text_color = EMPHASIS_TEXT if (highlight or member["level"] >= 2) else PRIMARY_TEXT
                 max_text_width = max(10, int(max_text_width_base - (text_x - col_x)))
                 text_to_draw = fit_text_to_width(
                     draw,
@@ -659,13 +655,19 @@ def main():
     img = Image.new("RGBA", (IMAGE_WIDTH, IMAGE_HEIGHT), color=CANVAS_BG)
     draw = ImageDraw.Draw(img)
 
-    draw_terminal_frame(img, draw, window_rect)
+    draw_panel_frame(img, draw, window_rect)
 
-    title_font = load_font(MONO_FONT_CANDIDATES, 26)
-    title_text = "members@streamtools: ~/supporters.log"
-    draw.text((wx + 146, wy + 20), title_text, font=title_font, fill=TERM_DIM)
+    title_font = load_font(TITLE_FONT_CANDIDATES, 42)
+    subtitle_font = load_font(NAME_FONT_CANDIDATES, 20)
+    title_text = "Community Supporters"
+    subtitle_text = "Automatically generated from member lists"
+    title_x = wx + CONTENT_PAD_X
+    title_y = wy + 28
+    draw.text((title_x, title_y), title_text, font=title_font, fill=TITLE_COLOR)
+    _, title_height = text_size(draw, title_text, title_font)
+    draw.text((title_x, title_y + title_height + 10), subtitle_text, font=subtitle_font, fill=SUBTITLE_COLOR)
 
-    members_top = wy + HEADER_HEIGHT + 18
+    members_top = wy + HEADER_HEIGHT + 22
     members_bottom = wy + wh - CONTENT_PAD_Y
     members_height = max(140, members_bottom - members_top)
     members_width = ww - (2 * CONTENT_PAD_X)
@@ -692,7 +694,7 @@ def main():
     font_size_l2 = max(base_font_size + 1, optimized_mecenato_size - MECENATO_FONT_REDUCTION)
 
     font_l1 = load_font(NAME_FONT_CANDIDATES, base_font_size)
-    font_l2 = load_font(NAME_FONT_CANDIDATES, font_size_l2)
+    font_l2 = load_font(HIGHLIGHT_FONT_CANDIDATES, font_size_l2)
     emoji_font_l1 = load_emoji_font(base_font_size)
     emoji_font_l2 = load_emoji_font(font_size_l2)
 
@@ -718,7 +720,7 @@ def main():
     output_img.save(OUTPUT_IMAGE, quality=JPEG_QUALITY, optimize=True, progressive=True)
 
     print(
-        "Terminal layout rendered: "
+        "Layout rendered: "
         f"cols={layout['total_cols']} (high={layout['high_cols']}, low={layout['low_cols']}), "
         f"row_height={row_height:.1f}, base_font={base_font_size}, high_font={font_size_l2}"
     )

@@ -10,7 +10,7 @@ echo "---------------------------------------------------"
 
 # Run the python script
 # Run the python script using the local virtual environment
-# This ensures pandas and pilmoji are available without system conflicts
+# This keeps dependencies isolated from the system Python
 ./.venv/bin/python3 generate_image.py
 
 if [ $? -eq 0 ]; then
