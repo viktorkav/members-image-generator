@@ -1,5 +1,7 @@
 # Members Image Generator
 
+> Part of [ViktorKav's open AI base](https://github.com/viktorkav/ia) (in Portuguese): prompts, skills and whole projects to use as a starting point.
+
 This project generates a clean 4K member credits image from CSV exports. It merges platform and external supporter lists, calculates loyalty badge tiers from membership age, and renders a ready-to-use `members_final.jpg`.
 
 ## What it does
